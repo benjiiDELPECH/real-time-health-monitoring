@@ -1,4 +1,7 @@
 package com.delpech.producer.application;
 
-public class VitalSenderPort {
+import com.delpech.producer.domain.VitalSign;
+
+public interface VitalSenderPort {
+    EmitVitalResult send(VitalSign vital);
 }
