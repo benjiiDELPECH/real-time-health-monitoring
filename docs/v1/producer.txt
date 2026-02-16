@@ -1,0 +1,24 @@
+# Le producer - c'est quoi ?
+Programme qui simule un capteur de santé. Dans la vraie vie, ça serait une montre connectée, un oxymètre, etc...
+Ici, c'est un programme Spring Boot, qui, toutes les X secondes, **fabrique une mesure inventée** et l'envoie par HTTP.
+
+---
+
+Ce qu'il fait, concrètement
+
+Toutes les 2 secondes :
+-> invente un battement cardiaque ( ex: 72 BPM )
+-> Envoie : POST http://localhost:8081/vitals avec hearthRate: 75BPM.
+
+C'est tout. Il ne sait rien de Kafka. Il ne sait rien de l'analyse. Il envoie ses données à un seul endroit ( le bureau de poste / ingestion ) et c'est fini pour lui.
+
+---
+## Pourquoi il ne parle pas directement à Kafka ?
+
+Séparation des responsabilités. Le capteur n'a pas à savoir comment les données sont transportées. Il dit juste "voila ma mesure".
+C'est ingestion qui décide quoi en faire.
+
+Si demain on remplace kafka par RabbitMQ ou une base de données, le producer ne change pas.
+---
+
+##En ter

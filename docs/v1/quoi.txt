@@ -1,0 +1,51 @@
+# Vue d'ensemble
+## Quoi ?
+Un **Poc event-driven** pour monitorer des données de santé ( vitals ) en temps réel.
+
+Ce que fait le projet en 1 phrase.
+Un capateur envoie "Le coeur bat à 72 bpm" -> le système le transporte
+-> quelqu'un voit "72 BPM" s'afficher en direct sur son écran.
+C'est tout. Le reste, c'est de la plomberie pour que ce trajet fonctionne.
+---
+**L'analogie simple**
+L'analogie simple
+Imagine une chaîne postale :
+Le facteur (producer) — il écrit des lettres (les mesures de santé) et les dépose au bureau de poste
+Le bureau de poste (ingestion) — il reçoit les lettres et les met dans le bon camion
+Le camion (Kafka) — il transporte les lettres sans les ouvrir
+Le destinataire (analysis) — il reçoit les lettres et les affiche au mur pour que tout le monde les voie en direct (SSE)
+---
+
+
+
+Le principe : des capteurs / producteurs envoient des mesures, qui sont ingérées, transitent par Kafka, sont analysées, puis exposées en flux continu ( SSE ) vers un dashboard.
+
+### Stack Cible
+- Java 21
+- Spring Boot 4.0.2
+- Spring Cloud Stream ( Kafka binder )
+- Spring WebFlux ( SSE )
+- Apache Kafka ( via Docker Compose )
+- Maven ( multi-modules )
+
+---
+### Architecture cible ( pipeline end-to-end )
+```txt
+producer ( 8080 )
+-> HTTP POST /vitals
+ingestion
+-> Spring Cloud Stream -> Kafka topic: vitals:raw
+analysis ( 8082 )
+-> Consomme Kafka, expose SSE
+GET /stream/vitals -> dashboard ( navigator )
+```
+
+3 microservices, chacun avec une responsabilité claire :
+
+3 microservices, chacun avec une responsabilité claire :
+Module	Rôle	Port	Tech clé
+producer	Génère des vitals, les POST vers ingestion	8080	WebClient
+ingestion	Reçoit les vitals, publie sur Kafka	8081	Spring Cloud Stream
+analysis	Consomme Kafka, expose
+
+

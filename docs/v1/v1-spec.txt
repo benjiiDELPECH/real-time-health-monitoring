@@ -1,0 +1,153 @@
+Parfait. Voici la **checklist claire, figée, en Markdown**, prête à être copiée dans `docs/todo.md` ou lue demain matin sans réfléchir.
+
+---
+
+# ✅ Checklist – Session du matin
+
+## 🎯 Objectif
+
+Avoir un pipeline **end-to-end fonctionnel** :
+
+**producer → ingestion → Kafka → analysis → SSE**
+
+Critères non négociables :
+
+* Kafka
+* Spring Cloud Stream
+* WebFlux (SSE)
+* Java 21
+* Zéro manuel (pas de curl à la main)
+
+---
+
+## 🧱 Modules attendus
+
+### 1️⃣ `producer`
+
+* **Package** : `com.delpech.producer`
+* **Rôle** : générer automatiquement des vitals et les POST vers `ingestion`
+* **Tech** :
+
+  * Spring Boot
+  * WebFlux (`WebClient`)
+* **Port** : `8080`
+
+---
+
+### 2️⃣ `ingestion`
+
+* **Package** : `com.delpech.ingestion`
+* **Rôle** :
+
+  * exposer `POST /vitals`
+  * publier les événements sur Kafka
+* **Tech** :
+
+  * Spring Boot
+  * Spring Cloud Stream (Kafka binder)
+* **Topic Kafka** : `vitals.raw`
+* **Port** : `8081`
+
+---
+
+### 3️⃣ `analysis`
+
+* **Package** : `com.delpech.analysis`
+* **Rôle** :
+
+  * consommer `vitals.raw`
+  * (au début) relayer ou analyser simplement
+  * exposer un flux **SSE**
+* **Tech** :
+
+  * Spring Boot
+  * WebFlux
+  * Spring Cloud Stream
+* **Endpoint SSE** :
+
+  ```
+  GET /stream/vitals
+  ```
+* **Port** : `8082`
+
+---
+
+## 🔌 Infra
+
+### Kafka
+
+* via `infra/docker-compose.yml`
+* auto-create topics activé
+* lancer avec :
+
+```bash
+docker compose -f infra/docker-compose.yml up -d
+```
+
+---
+
+## 🔄 Flux cible (à valider avant midi)
+
+```
+producer
+   ↓ HTTP POST
+ingestion
+   ↓ Spring Cloud Stream
+Kafka topic: vitals.raw
+   ↓ Spring Cloud Stream
+analysis
+   ↓ WebFlux SSE
+/dashboard (curl ou navigateur)
+```
+
+---
+
+## 🧪 Definition of Done (MVP)
+
+* [ ] `docker compose up` démarre Kafka
+* [ ] `producer` démarre et POST automatiquement
+* [ ] `ingestion` reçoit les vitals et publie sur Kafka
+* [ ] `analysis` consomme Kafka sans erreur
+* [ ] `GET /stream/vitals` émet des événements en continu
+* [ ] Aucun `curl` manuel requis
+* [ ] Build Maven OK (`mvn -DskipTests package`)
+* [ ] Aucun fichier IDE dans Git
+
+---
+
+## 🧠 Règles importantes
+
+* ❌ Le producer **ne parle pas directement à Kafka**
+* ✅ Kafka est **uniquement** derrière `ingestion`
+* ❌ Pas d’Angular tant que le SSE ne marche pas
+* ✅ L’analyse peut être **pass-through** au début
+* ✅ L’objectif est “ça marche”, pas “c’est parfait”
+
+---
+
+## 🗂️ Ports récapitulatif
+
+| Service   | Port |
+| --------- | ---- |
+| producer  | 8080 |
+| ingestion | 8081 |
+| analysis  | 8082 |
+
+---
+
+## 🛑 Stop condition
+
+Dès que :
+
+```
+producer → ingestion → Kafka → analysis → SSE
+```
+
+fonctionne visiblement → **on fige**, on documente rapidement, et **on n’ajoute plus de modules**.
+
+---
+
+Si tu veux, au prochain message, je peux te donner :
+
+* les **noms exacts des bindings Spring Cloud Stream** (copier-coller),
+* ou le **squelette Maven du module `analysis`** prêt à compiler.
